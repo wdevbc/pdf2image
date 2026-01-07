@@ -1,0 +1,83 @@
+name: Build & Release (Windows)
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Upgrade pip and install PyInstaller
+        run: |
+          python -m pip install -U pip
+          python -m pip install -U pyinstaller
+
+      # ---------- Build MuPDF edition ----------
+      - name: Install deps (MuPDF)
+        run: |
+          python -m pip install -r requirements_mupdf.txt
+
+      - name: Build EXE (MuPDF)
+        run: |
+          pyinstaller --onefile --noconsole --clean `
+            --name "PDF2IMG_MUPDF" `
+            --icon "icon.ico" `
+            --add-data "web;web" `
+            main.py
+
+      - name: Package (MuPDF)
+        run: |
+          New-Item -ItemType Directory -Force -Path release_mupdf | Out-Null
+          Copy-Item -Force .\dist\PDF2IMG_MUPDF.exe .\release_mupdf\
+          Copy-Item -Force .\LICENSE_MUPDF.txt .\release_mupdf\
+          Copy-Item -Force .\NOTICE_MUPDF.txt .\release_mupdf\
+          Compress-Archive -Force -Path .\release_mupdf\* -DestinationPath .\PDF2IMG_MUPDF_windows.zip
+
+      # ---------- Build PDFium edition ----------
+      - name: Clean build artifacts (between editions)
+        run: |
+          Remove-Item -Recurse -Force .\build -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force .\dist  -ErrorAction SilentlyContinue
+          Remove-Item -Force .\PDF2IMG_PDFIUM.spec -ErrorAction SilentlyContinue
+
+      - name: Install deps (PDFium)
+        run: |
+          python -m pip install -r requirements_pdfium.txt
+
+      - name: Build EXE (PDFium)
+        run: |
+          pyinstaller --onefile --noconsole --clean `
+            --name "PDF2IMG_PDFIUM" `
+            --icon "icon.ico" `
+            --add-data "web;web" `
+            main2.py
+
+      - name: Package (PDFium)
+        run: |
+          New-Item -ItemType Directory -Force -Path release_pdfium | Out-Null
+          Copy-Item -Force .\dist\PDF2IMG_PDFIUM.exe .\release_pdfium\
+          Copy-Item -Force .\LICENSE_PDFIUM.txt .\release_pdfium\
+          Copy-Item -Force .\NOTICE_PDFIUM.txt .\release_pdfium\
+          Compress-Archive -Force -Path .\release_pdfium\* -DestinationPath .\PDF2IMG_PDFIUM_windows.zip
+
+      # ---------- Create GitHub Release and upload assets ----------
+      - name: Create Release & Upload Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            PDF2IMG_MUPDF_windows.zip
+            PDF2IMG_PDFIUM_windows.zip
