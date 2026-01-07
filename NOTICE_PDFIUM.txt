@@ -1,0 +1,9 @@
+This product includes pypdfium2.
+
+pypdfium2
+License: Apache 2.0 / BSD-style
+https://github.com/pypdfium2-team/pypdfium2
+
+PDFium
+Copyright © Google
+https://pdfium.googlesource.com/pdfium/

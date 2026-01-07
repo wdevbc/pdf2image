@@ -1,0 +1,48 @@
+# =====================
+# Python
+# =====================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+.env
+.venv
+venv/
+
+# =====================
+# PyInstaller
+# =====================
+build/
+dist/
+*.spec
+
+# =====================
+# VS Code
+# =====================
+.vscode/
+
+# =====================
+# OS (Windows / macOS)
+# =====================
+Thumbs.db
+.DS_Store
+
+# =====================
+# Logs / Cache
+# =====================
+*.log
+pip-log.txt
+
+# =====================
+# Python packaging cache
+# =====================
+__pypackages__/
+
+# =====================
+# Optional: local config
+# =====================
+*.local
+*.tmp
